@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOTO - Local Ride Request</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#009688,#25D366);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+}
+.card{
+background:#fff;
+width:100%;
+max-width:520px;
+border-radius:18px;
+padding:25px;
+box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+h1{text-align:center;color:#009688;margin:0}
+p{text-align:center;color:#666}
+input,textarea{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:8px;
+font-size:15px;
+}
+textarea{resize:vertical;min-height:80px}
+.btn{
+width:100%;
+padding:13px;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+margin-top:10px;
+}
+.loc{background:#007bff;color:#fff}
+.send{background:#25D366;color:#fff}
+.note{
+font-size:12px;
+color:#777;
+text-align:center;
+margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>🚖 TOTO</h1>
+<p>Book your local Toto in seconds</p>
+
+<input id="name" placeholder="Your Name" required>
+<input id="mobile" type="tel" placeholder="Mobile Number" required>
+
+<input id="pickup" placeholder="Current Location" readonly>
+
+<button class="btn loc" onclick="getLocation()">📍 Use My Current Location</button>
+
+<input id="destination" placeholder="Destination" required>
+<input id="budget" type="number" placeholder="Your Budget (₹)" required>
+<textarea id="remarks" placeholder="Additional Remarks (Optional)"></textarea>
+
+<button class="btn send" onclick="sendWhatsApp()">Send Request on WhatsApp</button>
+
+<div class="note">
+Please allow location access when prompted.
+</div>
+
+</div>
+
+<script>
+function getLocation(){
+if(!navigator.geolocation){
+alert("Geolocation is not supported.");
+return;
+}
+document.getElementById("pickup").value="Getting location...";
+navigator.geolocation.getCurrentPosition(function(position){
+const lat=position.coords.latitude;
+const lng=position.coords.longitude;
+const link="https://www.google.com/maps?q="+lat+","+lng;
+document.getElementById("pickup").value=link;
+},function(error){
+alert("Location access denied or unavailable.");
+document.getElementById("pickup").value="";
+},{
+enableHighAccuracy:true,
+timeout:10000,
+maximumAge:0
+});
+}
+
+function sendWhatsApp(){
+let name=document.getElementById("name").value.trim();
+let mobile=document.getElementById("mobile").value.trim();
+let pickup=document.getElementById("pickup").value.trim();
+let destination=document.getElementById("destination").value.trim();
+let budget=document.getElementById("budget").value.trim();
+let remarks=document.getElementById("remarks").value.trim();
+
+if(!name||!mobile||!pickup||!destination||!budget){
+alert("Please fill all required fields and capture your location.");
+return;
+}
+
+let msg=`🚖 *TOTO RIDE REQUEST*
+
+👤 Name: ${name}
+
+📞 Mobile: ${mobile}
+
+📍 Current Location:
+${pickup}
+
+🏁 Destination:
+${destination}
+
+💰 Budget:
+₹${budget}
+
+📝 Remarks:
+${remarks||"N/A"}`;
+
+window.open("https://wa.me/919088340025?text="+encodeURIComponent(msg),"_blank");
+}
+</script>
+
+</body>
+</html>
